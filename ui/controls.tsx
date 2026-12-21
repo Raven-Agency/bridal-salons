@@ -11,7 +11,7 @@ export function Expand({name,children}:{name:keyof Edition;children:ReactNode}){
  if(left<=0)return null
  return <div className={"extra-row extra-"+name}>
    <button type="button" className="textlink" aria-controls={"more-"+name} aria-expanded={open} onClick={()=>setOpen(!open)}>{open?"Свернуть":expandLabel[name]+" ("+left+")"} <Icon kind="arrow"/></button>
-   <div id={"more-"+name} hidden={!open}>{children}</div>
+   <div id={"more-"+name} hidden={!open} inert={!open}>{children}</div>
  </div>
 }
 function NavParts({links,hide}:{links:Link[];hide?:()=>void}){
@@ -27,7 +27,7 @@ export function NavBar({footer=false,menu=false}:{footer?:boolean;menu?:boolean}
     <NavParts links={links.slice(0,c)} hide={close}/>
     {links.length>c&&<div className="menu-extra">
      <button type="button" aria-expanded={open} onClick={()=>setOpen(!open)}>{expandLabel[section]}</button>
-     <div hidden={!open}><NavParts links={links.slice(c)} hide={close}/></div>
+     <div hidden={!open} inert={!open}><NavParts links={links.slice(c)} hide={close}/></div>
     </div>}
  </nav>
 }

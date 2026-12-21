@@ -49,12 +49,15 @@ function Collection({view,scroll}:{view:View;scroll:RefObject<HTMLDivElement|nul
 }
 function Detail(){
  const {itemId,s,set}=useSalon()
- const [expanded,all]=useState(false)
+ const [expanded,all]=useState(false),[seen,visited]=useState(false)
  const item=getItem(itemId)
  return <div className="detail">
   <div className="detail-art">
-   {item.images.slice(0,expanded?undefined:1).map((role,i)=><Still key={role+"-"+i} size="detail" role={role} alt={item.title+", вид "+(i+1)}/>)}
-   {item.images.length>1&&<button type="button" className="textlink" aria-expanded={expanded} onClick={()=>all(!expanded)}>{expanded?"Одно фото":"Все фото ("+item.images.length+")"}</button>}
+   <Still size="detail" role={item.images[0]} alt={item.title+", вид 1"}/>
+   {item.images.length>1&&<div id="detail-views" className="detail-views" hidden={!expanded} inert={!expanded}>
+     {seen&&item.images.slice(1).map((role,i)=><Still key={role+"-"+i} size="detail" role={role} alt={item.title+", вид "+(i+2)}/>)}
+   </div>}
+   {item.images.length>1&&<button type="button" className="textlink" aria-controls="detail-views" aria-expanded={expanded} onClick={()=>{visited(true);all(!expanded)}}>{expanded?"Одно фото":"Все фото ("+item.images.length+")"}</button>}
   </div>
   <div className="detail-info">
    {item.kind==="dress"&&<fieldset><legend>Вариант для примерки</legend><div className="choices">{(Object.keys(intent) as Nav[]).map(k=><button type="button" key={k} aria-pressed={s.intent===k} onClick={()=>set(p=>setIntent(p,k))}>{intent[k]}</button>)}</div></fieldset>}
@@ -97,6 +100,20 @@ function Message(){
 export function Dialogs(){
  const {panel,back,close,note,itemId,previous,focusPlan}=useSalon()
  const root=useRef<HTMLDialogElement>(null),scroller=useRef<HTMLDivElement>(null),returnTo=useRef<HTMLElement|null>(null),oldScroll=useRef(0)
+ const leaving=useRef<Animation|null>(null)
+ // Keep native modal focus/scroll lock through a short closing fold. If
+ // the visitor changes their mind before it finishes, discard the stale exit.
+ const interrupt=()=>{leaving.current?.cancel();leaving.current=null}
+ function dismiss(action:()=>void){
+  const el=root.current
+  if(!el||leaving.current)return
+  if(document.documentElement.dataset.motion!=="active"||matchMedia("(prefers-reduced-motion:reduce)").matches){action();return}
+  const job=el.animate([{opacity:1,clipPath:"inset(0)"},{opacity:.66,clipPath:"inset(0 0 7% 0)"}],
+   {duration:155,easing:"cubic-bezier(.43,0,.72,.36)",fill:"forwards"})
+  leaving.current=job
+  job.finished.then(()=>{if(leaving.current===job){interrupt();action()}},()=>{})
+ }
+ useLayoutEffect(()=>()=>{leaving.current?.cancel();leaving.current=null},[panel])
  const open=!!panel
  const kind=panel==="item"?"item":panel==="message"?"message":panel==="menu"?"menu":"collection"
  const title=panel==="item"?getItem(itemId).title:panel==="message"?"Сообщение в салон":panel==="menu"?"Меню":"Коллекция"
@@ -121,11 +138,11 @@ export function Dialogs(){
    const b=(ev.target as Element).closest<HTMLElement>(".item-open")
    if(kind==="collection"&&b){returnTo.current=b;oldScroll.current=scroller.current?.scrollTop||0}
  }
- return <dialog data-sheet={kind} ref={root} id={"dialog-"+kind} aria-labelledby="dialog-title" onCancel={e=>{e.preventDefault();back()}} onClickCapture={capture} onMouseDown={e=>{if(e.target===root.current){const r=root.current.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}}}>
+ return <dialog data-sheet={kind} ref={root} id={"dialog-"+kind} aria-labelledby="dialog-title" onPointerDownCapture={interrupt} onCancel={e=>{e.preventDefault();if(kind==="item"&&previous){interrupt();back()}else dismiss(back)}} onClickCapture={capture} onMouseDown={e=>{if(e.target===root.current){const r=root.current.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss(close)}}}>
   {open&&<>
    <div className="bar">
-    {kind==="item"||kind==="message"?<button type="button" className="go-back" onClick={back}><Icon kind="arrow"/>Назад</button>:null}
-    <h2 id="dialog-title">{title}</h2><button className="exit" type="button" onClick={close} aria-label="Закрыть"><Icon kind="close"/></button>
+    {kind==="item"||kind==="message"?<button type="button" className="go-back" onClick={()=>kind==="item"&&previous?back():dismiss(back)}><Icon kind="arrow"/>Назад</button>:null}
+    <h2 id="dialog-title">{title}</h2><button className="exit" type="button" onClick={()=>dismiss(close)} aria-label="Закрыть"><Icon kind="close"/></button>
    </div>
    <div className="scroll-area" ref={scroller}>
      {kind==="menu"&&<><NavBar menu/><Utilities menu/><Example>Пример навигации салона.</Example></>}

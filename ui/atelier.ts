@@ -1,3 +1,4 @@
+import {gsap} from "gsap"
 // A proof is an existing, readable typographic or photographic unit. Its
 // window is measured once, from the *undisturbed* printed line. The paper
 // travels natively. No element is hidden until a callback happens to run.
@@ -160,17 +161,33 @@ function light(signal:AbortSignal){
  const support=surface.closest<HTMLElement>(".stance")!
  const image=support.querySelector<HTMLImageElement>(".walker")!
  const lap=support.querySelector<HTMLElement>(".lap span")!
+ const sheen=surface.querySelector<HTMLElement>("i")!
+ // One short, tangible gust, rather than a forever-loop that would require
+ // a stop control. Repeat only on a fresh entrance, not while reading.
+ const fold={angle:0,stretch:1}
+ const draw=()=>{lap.style.transform="skewX(-12.5288deg) skewY("+fold.angle+"deg) scaleX("+fold.stretch+") skewX(12.5288deg)"}
+ const gust=gsap.timeline({paused:true,defaults:{ease:"sine.inOut"}})
+ gust.addLabel("lift",0)
+  .to(fold,{angle:14,stretch:1.28,duration:.98,onUpdate:draw},"lift")
+  .addLabel("return",1.01).to(fold,{angle:-2.2,stretch:.97,duration:1.16,onUpdate:draw},"return")
+  .to(fold,{angle:4.5,stretch:1.11,duration:.71,onUpdate:draw},2.17)
+  .to(fold,{angle:0,stretch:1,duration:1.31,onUpdate:draw},2.88)
+  .fromTo(sheen,{yPercent:-42,opacity:0},{yPercent:60,opacity:.64,duration:1.02},.20)
+  .to(sheen,{yPercent:205,opacity:0,duration:1.73},1.22)
+ let was=false
+ function state(){
+  const show=onPage&&!document.hidden&&!document.querySelector("dialog[open]")&&support.dataset.cut==="true"
+  support.classList.toggle("running",show)
+  if(show&&!was)gust.restart()
+  if(!show&&was)gust.pause()
+  was=show
+ }
  function register(){
   if(!image.complete||!image.naturalWidth||!image.currentSrc)return
   lap.style.backgroundImage="url("+JSON.stringify(image.currentSrc)+")"
-  support.dataset.cut="true"
+  support.dataset.cut="true";state()
  }
- image.addEventListener("load",register,{signal})
- register()
- function state(){
-  const show=onPage&&!document.hidden&&!document.querySelector("dialog[open]")
-  support.classList.toggle("running",show)
- }
+ image.addEventListener("load",register,{signal});register()
  document.addEventListener("visibilitychange",state,{signal})
  const eye=new IntersectionObserver(events=>{onPage=events[0].isIntersecting;state()})
  eye.observe(support)
@@ -178,10 +195,10 @@ function light(signal:AbortSignal){
  sheet.observe(document.querySelector("dialog")!,{attributes:true,attributeFilter:["open"]})
  state()
  signal.addEventListener("abort",()=>{
-  eye.disconnect();sheet.disconnect()
-  support.classList.remove("running")
-  delete support.dataset.cut
-  lap.style.removeProperty("background-image")
+  eye.disconnect();sheet.disconnect();gust.kill()
+  support.classList.remove("running");delete support.dataset.cut
+  lap.style.removeProperty("background-image");lap.style.removeProperty("transform")
+  gsap.set(sheen,{clearProps:"transform,opacity"})
  },{once:true})
 }
 

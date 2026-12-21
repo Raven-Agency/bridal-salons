@@ -154,14 +154,14 @@ function repel(node:HTMLElement,scope:AbortSignal){
   if(!still)tick=requestAnimationFrame(settle)
  }
  const request=()=>{if(!tick)tick=requestAnimationFrame(settle)}
- function reset(){dx=0;dy=0;request()}
+ function reset(){if(dx||dy||x||y){dx=0;dy=0;request()}}
  function clear(){if(tick)cancelAnimationFrame(tick);x=y=dx=dy=tick=0;node.style.removeProperty("translate")}
  function off(){document.documentElement.removeAttribute("data-salon-mouse");reset()}
  function point(e:PointerEvent){
   if(e.pointerType!=="mouse"){off();return}
   if(document.hidden)return
   if(!document.documentElement.hasAttribute("data-salon-mouse"))document.documentElement.setAttribute("data-salon-mouse","")
-  if(document.querySelector("dialog[open]")){reset();return}
+  if(!(e.target instanceof Element)||!e.target.closest("#cover")||document.querySelector("dialog[open]")){reset();return}
   const r=node.getBoundingClientRect(),a=r.left-x,b=r.top-y
   const vx=a+r.width/2-e.clientX,vy=b+r.height/2-e.clientY
   const distance=Math.hypot(vx,vy),out=Math.hypot(Math.max(0,Math.abs(vx)-r.width/2),Math.max(0,Math.abs(vy)-r.height/2))
@@ -267,9 +267,9 @@ export function direct(signal:AbortSignal){
   frame=requestAnimationFrame(()=>{
    frame=0
    if(refreshNeeded)refresh()
-   // The three plates use exactly the same scroll sample as the paper.
-   // Their paused GSAP timeline needs no second scroll or resize driver.
-   else {scene?.sync();reveals?.paint(scrollY);studio.paint(scrollY)}
+   // The fitting plates have their own bounded ScrollTrigger; this frame is
+   // only for paper cuts, page edges and natural-flow material registration.
+   else {reveals?.paint(scrollY);studio.paint(scrollY)}
   })
  }
  function stop(){if(navigation)cancelAnimationFrame(navigation);navigation=0;earlyTarget=""}
@@ -290,11 +290,13 @@ export function direct(signal:AbortSignal){
   }
   const span=Math.abs(start-measure()),duration=Math.min(730,165+Math.sqrt(span)*6.8)
   const arrival=performance.now()
-  if(now||span<4){scrollTo(0,measure());finish();return}
+  // A native scroll position can settle one frame after scrollTo. Focus only
+  // after the matching plate has been made active (including late image refresh).
+  if(now||span<4){scrollTo(0,measure());navigation=requestAnimationFrame(finish);return}
   function step(time:number){
    const t=clamp((time-arrival)/duration)
    scrollTo(0,start+(measure()-start)*ramp(t))
-   if(t>=1)finish()
+   if(t>=1)navigation=requestAnimationFrame(finish)
    else navigation=requestAnimationFrame(step)
   }
   navigation=requestAnimationFrame(step)
@@ -325,7 +327,7 @@ export function direct(signal:AbortSignal){
   stop();lastHash=location.hash
   if(lastHash)requestAnimationFrame(()=>jump(lastHash.slice(1),true))
  }
- function resize(){stop();controls();queue(true)}
+ function resize(){controls();queue(true)}
  function choosePointer(e:PointerEvent){
   // Touch support alone is not touch intent. A hybrid can start with a
   // mouse, change to a real swipe, and return without reloading.

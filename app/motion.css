@@ -14,7 +14,7 @@ html[data-edition=waiting] #frontispiece{touch-action:pinch-zoom}
 #frontispiece p{font:500 clamp(13px,1vw,18px)/1.3 Arial,sans-serif;letter-spacing:.065em;margin-top:1.1em}
 .thread{margin-top:1em;height:1px;background:var(--rule);overflow:hidden}
 .thread i{height:100%;display:block;background:var(--ink);transform:scaleX(var(--done,0));transform-origin:left}
-html[data-edition=fault] .load-error{display:block}
+html[data-edition=fault] .load-error,html[data-edition=waiting][data-slow=true] #frontispiece>div.load-error{display:block}
 html[data-edition=fault] .load-note,html[data-edition=fault] .thread{display:none}
 #frontispiece button{display:flex;margin:.55em auto}
 img[data-art]{background-position:center;background-repeat:no-repeat;background-size:100% 100%}
@@ -102,3 +102,25 @@ img.environment,img.tabletop,img.surface{background-size:cover}
 @keyframes shade{from{opacity:.55}to{opacity:1}}
 @keyframes leaf{from{clip-path:inset(0 0 12% 0);opacity:.63;translate:0 .4em}to{clip-path:inset(0);opacity:1;translate:0}}
 @keyframes fold-in{from{clip-path:polygon(0 0,38% 0,4% 100%,0 100%);opacity:.6}to{clip-path:polygon(0 0,130% 0,100% 100%,0 100%);opacity:1}}
+
+.detail-views>.still:first-child{margin-top:1em}
+
+/* A fold changes the actual space occupied, not just the visible crop.
+   The underlying details and disclosure remain native without enhanced CSS. */
+@supports (interpolate-size:allow-keywords) {
+ @media(prefers-reduced-motion:no-preference) {
+  html[data-motion=active] details::details-content {
+   interpolate-size:allow-keywords;block-size:0;overflow:clip;
+   transition:block-size .26s cubic-bezier(.22,.64,.27,1),content-visibility .26s allow-discrete,opacity .19s
+  }
+  html[data-motion=active] details[open]::details-content{block-size:auto}
+  html[data-motion=active] .questions details{transition:padding-bottom .26s ease}
+  html[data-motion=active] :is(.extra-row>div,.menu-extra>div,.detail-views){
+   interpolate-size:allow-keywords;block-size:auto;
+   transition:display .28s allow-discrete,block-size .28s cubic-bezier(.22,.64,.27,1),opacity .18s;
+  }
+  html[data-motion=active] :is(.extra-row>div,.detail-views){overflow:clip}
+  html[data-motion=active] :is(.extra-row>div,.menu-extra>div,.detail-views)[hidden]{block-size:0}
+  @starting-style{html[data-motion=active] :is(.extra-row>div,.menu-extra>div,.detail-views):not([hidden]){block-size:0;opacity:0}}
+ }
+}

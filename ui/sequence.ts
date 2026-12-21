@@ -1,5 +1,7 @@
 // Loaded only for a mouse desktop with measured room for all three plates.
 import {gsap} from "gsap"
+import {ScrollTrigger} from "gsap/ScrollTrigger"
+gsap.registerPlugin(ScrollTrigger)
 
 type Pose={p:number;y:number;end:number;top:number}
 type Shape="sketch"|"satin"|"shoe"|"rule"|"text"|"title"|"paper"
@@ -19,10 +21,10 @@ export type BindScene=(reel:HTMLElement)=>BoundScene|undefined
 // Only material and the artwork interpolate. A complete reading group is
 // printed in one impression. At any resting progress a price, its terms and
 // the associated action are either all readable or all absent. No sliced type.
-function render(track:Track,reading:number){
+function render(track:Track,reading:number,changed:boolean){
  const {node,shape,state}=track
  const gain=clamp(state.amount)
- if(track.last===gain)return
+ if(track.last===gain&&!changed)return
  track.last=gain
  const x=node.style,d=1-gain
  if(shape==="rule"){x.setProperty("--rule-gain",String(gain));return}
@@ -77,24 +79,28 @@ export const bindScene:BindScene=(reel)=>{
  const triggerFor=(el:HTMLElement)=>views.findIndex(v=>v.contains(el))
  const top=()=>reel.getBoundingClientRect().top+scrollY-mast.offsetHeight
  const end=()=>top()+distance
- const progress=()=>clamp((mast.offsetHeight-reel.getBoundingClientRect().top)/distance)
+ let driver:ScrollTrigger|undefined
+ const progress=()=>clamp((scrollY-(driver?.start??top()))/distance)
  const hold=(index:number)=>index===0?cue[0]*.45:index===1?(cue[1]+cue[2])/2:(cue[3]+1)/2
- function sync(){
+ function paint(p:number){
   if(clean)return
-  const p=progress()
   const reading=p<cue[0]+.48*(cue[1]-cue[0])?0:p<cue[2]+.5*(cue[3]-cue[2])?1:2
   // A fast jump into a not-yet-decoded scene gets a finished, registered
   // proof, never a partial animation of a missing shoe or dress.
   const at=decoded?p:hold(reading)
-  if(at===previousFrame)return
+  if(at===previousFrame&&settled===reading)return
   previousFrame=at
   clock.progress(at,true)
-  for(const entry of records)render(entry,reading)
+  for(const entry of records)render(entry,reading,settled!==reading)
   if(settled!==reading){
    views.forEach((v,i)=>{v.inert=reading!==i})
    reel.dataset.reading=views[reading].id
    settled=reading
   }
+ }
+ function sync(){
+  // Direct anchors and recovery may jump before the next native scroll event.
+  driver?.update();paint(progress())
  }
  function restore(){
   previousFrame=-1
@@ -132,6 +138,7 @@ export const bindScene:BindScene=(reel)=>{
    if(incoming)clock.to(state,{amount:1,duration:incoming[1]-incoming[0],ease:"power1.inOut"},incoming[0])
    if(outgoing)clock.to(state,{amount:0,duration:outgoing[1]-outgoing[0],ease:"power1.inOut"},outgoing[0])
   }
+  clock.addLabel("veil",0).addLabel("terms",cue[1]).addLabel("fitting",cue[3])
   clock.to({p:0},{p:1,duration:1,ease:"none"},0)
   push(".paper-tone","paper",undefined,erase(.06,.97))
   push(".edge-description h2","title",undefined,erase(.36,.60))
@@ -176,9 +183,14 @@ export const bindScene:BindScene=(reel)=>{
    const rise=Math.max(0,Math.min(frame.top-plates.getBoundingClientRect().top-10,frame.height*.31+12-room))
    if(rise)drawing.style.transformOrigin="88% "+(frame.height*.02-rise/.72)+"px"
   }
-  sync()
+  driver?.refresh();sync()
  }
  calibrate()
+ // Keep the CSS sticky sheet; ScrollTrigger alone drives the three material
+ // impressions. No pin spacer, ScrollSmoother or second timeline clock.
+ driver=ScrollTrigger.create({id:"bridal:fitting-plates",trigger:reel,start:top,end,
+  invalidateOnRefresh:true,onUpdate:self=>paint(self.progress),onRefresh:self=>paint(self.progress)})
+ sync()
  function restoreReading(p:number){
   scrollTo(0,top()+p*distance);sync()
  }
@@ -197,6 +209,7 @@ export const bindScene:BindScene=(reel)=>{
   if(clean)return
   const v=snapshot(),oldBottom=reel.getBoundingClientRect().bottom
   clean=true
+  driver?.kill();driver=undefined
   restore();clock.kill()
   views.forEach(n=>{n.inert=false})
   delete reel.dataset.held;delete reel.dataset.reading;delete reel.dataset.phases

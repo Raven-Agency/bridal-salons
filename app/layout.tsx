@@ -16,11 +16,12 @@ export const metadata: Metadata = {
 const prepare=`(()=>{if(location.pathname!=="/")return;
 const h=document.documentElement;
 h.dataset.edition="waiting";
-const fail=()=>{if(h.dataset.edition==="waiting"){h.dataset.edition="fault";document.getElementById("load-still")?.focus()}};
-const timer=setTimeout(fail,15000);
-addEventListener("edition:unlock",()=>clearTimeout(timer),{once:true});
+// A slow decode is not an asset failure. Offer the existing escape without
+// locking out a successful late response or stealing a reader's focus.
+const timer=setTimeout(()=>{if(h.dataset.edition==="waiting")h.dataset.slow="true"},15000);
+addEventListener("edition:unlock",()=>{clearTimeout(timer);delete h.dataset.slow},{once:true});
 addEventListener("click",e=>{if(e.target.id==="load-retry")location.reload();
- if(e.target.id==="load-still"){clearTimeout(timer);h.dataset.edition="calm";document.getElementById("edition")?.removeAttribute("inert");dispatchEvent(new Event("edition:still"))}});
+ if(e.target.id==="load-still"){clearTimeout(timer);h.dataset.edition="calm";delete h.dataset.slow;const content=document.getElementById("edition");content?.removeAttribute("inert");content?.removeAttribute("aria-busy");dispatchEvent(new Event("edition:still"))}});
 })();`
 export default function Layout({children}:{children:React.ReactNode}){
  return <html lang="ru" className={roman.variable+" "+utility.variable} suppressHydrationWarning>

@@ -1,4 +1,5 @@
 "use client"
+import {gsap} from "gsap"
 import {useLayoutEffect,useRef,type RefObject} from "react"
 import type {Length,Outfit} from "./session"
 
@@ -20,28 +21,25 @@ function drive(node:Element,ms:number,draw:(t:number)=>void,finish:()=>void){
  if(!playable(node)||motion.matches){finish();return}
  const compact=matchMedia("(max-width: 760px), (pointer:coarse)").matches
  const duration=ms*(compact?.67:1)
- let frame=0,done=false
- const origin=performance.now()
+ const clock={time:0}
+ let done=false
  const detach=()=>{
-  cancelAnimationFrame(frame)
+  tween.kill()
   motion.removeEventListener("change",settle)
   document.removeEventListener("visibilitychange",settle)
-  removeEventListener("resize",settle)
-  removeEventListener("pagehide",settle)
+  removeEventListener("resize",settle);removeEventListener("pagehide",settle)
+  observer?.disconnect()
  }
+ // Visibility and source readiness were measured at entry. Do not read the
+ // whole costume geometry on each frame of an interrupted fabric transition.
+ const observer=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)settle()})
  const settle=()=>{if(!done){done=true;detach();finish()}}
- const advance=(now:number)=>{
-  const t=clamp((now-origin)/duration)
-  if(t===1||!playable(node)){settle();return}
-  draw(phase(t,0,1))
-  frame=requestAnimationFrame(advance)
- }
- motion.addEventListener("change",settle)
- document.addEventListener("visibilitychange",settle)
- addEventListener("resize",settle)
- addEventListener("pagehide",settle)
+ observer.observe(node)
+ motion.addEventListener("change",settle);document.addEventListener("visibilitychange",settle)
+ addEventListener("resize",settle);addEventListener("pagehide",settle)
  draw(0)
- frame=requestAnimationFrame(advance)
+ const tween=gsap.to(clock,{time:1,duration:duration/1000,ease:"none",
+  onUpdate:()=>draw(phase(clock.time,0,1)),onComplete:settle})
  return ()=>{detach();done=true}
 }
 
