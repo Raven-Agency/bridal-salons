@@ -24,6 +24,13 @@ export function Motion(){
   if(!document.getElementById("cover"))return
   const root=document.documentElement
   const scope=new AbortController(),{signal}=scope
+  const mast=document.getElementById("mast")!
+  // The original mast can grow beyond its minimum when navigation wraps.
+  const measureMast=()=>root.style.setProperty("--mast-height",mast.offsetHeight+"px")
+  const mastSize=new ResizeObserver(measureMast)
+  measureMast()
+  mastSize.observe(mast)
+  signal.addEventListener("abort",()=>{mastSize.disconnect();root.style.removeProperty("--mast-height")},{once:true})
   const resourcesForPage=resources(signal)
   const reduce=matchMedia("(prefers-reduced-motion: reduce)")
   let journey:AbortController|undefined

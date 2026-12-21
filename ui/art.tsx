@@ -3,7 +3,6 @@ import resolveCover from "./cover-loader"
 import dims from "@/content/dimensions.json"
 import {isExample,type Item,type ImageRole,priceFor} from "@/content/catalog"
 import {brand} from "@/content/catalog"
-import {Icon} from "./icons"
 export type ArtId=keyof typeof dims
 export function Art({art,desc="",style="",sizes="(min-width: 1024px) 32vw, 85vw",priority=false,eager=false,token}:{
  art:ArtId;desc?:string;style?:string;sizes?:string;priority?:boolean;eager?:boolean;token?:string
@@ -15,10 +14,7 @@ export function Art({art,desc="",style="",sizes="(min-width: 1024px) 32vw, 85vw"
   quality={line?undefined:90} sizes={line?undefined:sizes} draggable={false}/>
 }
 export function Brand({subtitle=false}:{subtitle?:boolean}){
- return <a className="brand" href="#cover">
-   {subtitle&&<Icon kind="back"/>}
-   <span className="brand-type"><Art art="mast" desc={brand.name} eager={subtitle}/>{subtitle&&<small>{brand.subtitle}</small>}</span>
- </a>
+ return <a className="brand" href="#cover"><Art art="mast" desc={brand.name} eager={subtitle}/>{subtitle&&<span>{brand.subtitle}</span>}</a>
 }
 const photo:Record<ImageRole,ArtId>={line:"line",wave:"wave",iris:"iris",mira:"portrait",veil:"veil",comb:"comb",belt:"belt",neck:"wave",rental:"wave",tape:"tape",waist:"wave",bun:"iris",back:"reverse",detail:"reverse"}
 export function Still({role,size="card",alt=""}:{role:ImageRole;size?:"card"|"directory"|"detail"|"editorial"|"object";alt?:string}){

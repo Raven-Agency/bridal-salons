@@ -45,8 +45,9 @@ export function Mast(){
  const {panel,show,s}=useSalon()
  const compact=data.head.length>capacity.head||data.head.reduce((n,x)=>n+x.title.length,0)>38||data.head.some(x=>x.title.length>12)
  return <header id="mast" data-compact={compact}>
-   <Brand subtitle/><NavBar/><Utilities/>
+   <NavBar/>
    <button className="open-menu" aria-label="Меню" aria-expanded={panel==="menu"} onClick={()=>show("menu")} type="button"><Icon kind="menu"/></button>
+   <Brand subtitle/><Utilities/>
    <button className="open-menu" aria-label="Избранное" onClick={()=>show("saved")} type="button"><Icon kind="heart" on={!!s.saved.length}/></button>
    <p className="mast-note">Демонстрация салона</p>
   </header>
