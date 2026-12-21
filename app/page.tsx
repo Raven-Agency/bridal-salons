@@ -23,11 +23,6 @@ function Hero(){
        {(["v","u","a","l","soft"] as const).map(a=><Art key={a} style={"letter letter-"+a} art={a} eager/>)}
      </div>
      <ContactPlane/>
-     <button hidden id="pause-light" type="button" aria-label="Движение на обложке: пауза" aria-pressed="false" title="Остановить движение на обложке">
-       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-        <path d="M9 5v14m6-14v14"/><path d="m8 5 10 7-10 7Z"/>
-       </svg>
-     </button>
      <div className="side"><Art art="side" desc={brand.side} eager/></div>
      <div className="actions">
       <Jump id="fitting" label={brand.first}/>
@@ -117,7 +112,7 @@ function Visit(){
 }
 function Alterations(){
  return <section id="alterations" aria-labelledby="alter-title">
-   <div className="garment" data-object="alteration"><Art art="wave" desc="Платье с широкими бретелями, прилегающим лифом и расклешённой юбкой" sizes="(max-width: 700px) 90vw, 48vw"/></div>
+   <div className="garment" data-object="alteration"><div className="garment-motion"><Art art="wave" desc="Платье с широкими бретелями, прилегающим лифом и расклешённой юбкой" sizes="(max-width: 700px) 90vw, 48vw"/></div></div>
    <div className="alter-list">
      <h2 id="alter-title">Подгонка по фигуре</h2>
      <p>Что хотите уточнить у мастера? Выбранные вопросы попадут в план примерки.</p>

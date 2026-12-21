@@ -59,9 +59,11 @@ export const bindScene:BindScene=(reel)=>{
  const get=(q:string)=>reel.querySelector<HTMLElement>(q)!
  const plates=get(".plates")
  const views=Array.from(plates.querySelectorAll<HTMLElement>(":scope > section"))
+ const mast=document.getElementById("mast")!
+ const available=()=>innerHeight-mast.offsetHeight
  const heights=()=>views.map(n=>n.getBoundingClientRect().height)
  function fits(){
-  return views.length===3&&heights().every(h=>h>0&&h+3<=innerHeight)
+  return views.length===3&&heights().every(h=>h>0&&h+3<=available())
    &&!get("#terms").querySelector('[aria-expanded="true"]')
    &&!get("#visit").querySelector('[aria-expanded="true"]')
  }
@@ -73,9 +75,9 @@ export const bindScene:BindScene=(reel)=>{
  const records:Track[]=[]
  let cue:number[]=[],previousFrame=-1,distance=0,sceneHeight=0,clean=false,settled=-1,decoded=false
  const triggerFor=(el:HTMLElement)=>views.findIndex(v=>v.contains(el))
- const top=()=>reel.getBoundingClientRect().top+scrollY
+ const top=()=>reel.getBoundingClientRect().top+scrollY-mast.offsetHeight
  const end=()=>top()+distance
- const progress=()=>clamp(-reel.getBoundingClientRect().top/distance)
+ const progress=()=>clamp((mast.offsetHeight-reel.getBoundingClientRect().top)/distance)
  const hold=(index:number)=>index===0?cue[0]*.45:index===1?(cue[1]+cue[2])/2:(cue[3]+1)/2
  function sync(){
   if(clean)return
@@ -113,7 +115,7 @@ export const bindScene:BindScene=(reel)=>{
   const reading=(h:number,i:number)=>.22*innerHeight+.24*h+Math.min(words[i]*.32,.19*innerHeight)
   const periods=[reading(a,0),(.46+.019*rates.length)*innerHeight,reading(b,1),(.48+.027*steps.length)*innerHeight,reading(c,2)]
   distance=Math.round(periods.reduce((x,y)=>x+y))
-  sceneHeight=innerHeight
+  sceneHeight=available()
   const total=periods.reduce((x,y)=>x+y)
   let sum=0
   cue=periods.slice(0,4).map(n=>(sum+=n)/total)
@@ -182,7 +184,7 @@ export const bindScene:BindScene=(reel)=>{
  }
  // Preserve position if deferred code arrives after a native hash jump.
  if(lower<0)scrollBy(0,views[0].parentElement!.parentElement!.getBoundingClientRect().bottom-lower)
- else if(origin[0].top<0)restoreReading(hold(Math.max(0,origin.findIndex(v=>v.bottom>innerHeight*.32))))
+ else if(origin[0].top<mast.offsetHeight)restoreReading(hold(Math.max(0,origin.findIndex(v=>v.bottom>innerHeight*.32))))
  else sync()
  const snapshot=()=>({p:progress(),y:scrollY,end:end(),top:top()})
  function recover(v:Pose){
@@ -204,7 +206,7 @@ export const bindScene:BindScene=(reel)=>{
    if(v.y>v.end)scrollBy(0,views.at(-1)!.getBoundingClientRect().bottom-oldBottom)
    else if(v.y>=v.top){
     const target=views[settled].getBoundingClientRect()
-    scrollBy(0,target.top-Math.max(0,(innerHeight-target.height)/2))
+    scrollBy(0,target.top-mast.offsetHeight-Math.max(0,(available()-target.height)/2))
    }
   }
  }

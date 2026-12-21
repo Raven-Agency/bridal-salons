@@ -28,7 +28,7 @@ img.environment,img.tabletop,img.surface{background-size:cover}
 .look-frame[data-dressing] [data-object=train-kit][hidden]{display:inline!important}
 .reel[data-held]{display:flow-root;position:relative;margin-top:5vw;overflow-anchor:none}
 .reel[data-held] .plates{
- background:var(--paper);position:sticky;top:0;isolation:isolate;overflow:clip;
+ background:var(--paper);position:sticky;top:var(--head);isolation:isolate;overflow:clip;
  display:grid;grid-template-columns:100%;grid-template-rows:100%;align-items:center
 }
 .reel[data-held] .plates>section{grid-area:1/1}

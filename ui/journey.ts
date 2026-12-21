@@ -279,7 +279,7 @@ export function direct(signal:AbortSignal){
   stop()
   const start=scrollY
   if(requesting&&!scene&&reel.contains(target))earlyTarget=id
-  const measure=()=>Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,scene?.anchor(target)??studio.anchor(target)??pageTop(target)))
+  const measure=()=>Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,scene?.anchor(target)??((studio.anchor(target)??pageTop(target))-document.getElementById("mast")!.offsetHeight)))
   const finish=()=>{
    navigation=0
    const focus=id==="rental"?document.getElementById("terms")!:target

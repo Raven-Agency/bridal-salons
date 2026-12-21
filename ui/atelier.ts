@@ -96,7 +96,7 @@ function binding(eligible:boolean,held:boolean){
  if(retained)tips.style.position="relative"
  const b=tips.getBoundingClientRect()
  if(retained)tips.style.removeProperty("position")
- const from=b.top+scrollY
+ const from=b.top+scrollY-document.getElementById("mast")!.offsetHeight
  const during=canHold&&b.height<innerHeight*.32
  const travel=during?Math.round(b.height+Math.min(innerHeight*.185,b.height*1.35)):0
  const spare=during?travel-b.height:0
@@ -145,7 +145,7 @@ function binding(eligible:boolean,held:boolean){
   stage.style.removeProperty("--opening");stage.style.removeProperty("--closing")
  }
  function anchor(el:HTMLElement){
-  if(el===tips)return from
+  if(el===tips)return from+document.getElementById("mast")!.offsetHeight
   if(during&&collection.contains(el))return el.getBoundingClientRect().top+scrollY+spare-shift
  }
  return {sync,reset,anchor}
@@ -153,7 +153,6 @@ function binding(eligible:boolean,held:boolean){
 
 function light(signal:AbortSignal){
  const surface=document.querySelector<HTMLElement>(".satin")!
- const toggle=document.getElementById("pause-light") as HTMLButtonElement
  const cover=document.getElementById("cover")!
  let onPage=cover.getBoundingClientRect().bottom>0
  // The wind moves only the free wool below the pocket. Use the already
@@ -168,17 +167,10 @@ function light(signal:AbortSignal){
  }
  image.addEventListener("load",register,{signal})
  register()
- const paused=()=>toggle.getAttribute("aria-pressed")==="true"
  function state(){
-  const show=onPage&&!paused()&&!document.hidden&&!document.querySelector("dialog[open]")
+  const show=onPage&&!document.hidden&&!document.querySelector("dialog[open]")
   support.classList.toggle("running",show)
  }
- toggle.hidden=false
- toggle.addEventListener("click",()=>{
-  toggle.setAttribute("aria-pressed",String(!paused()))
-  toggle.title=paused()?"Продолжить движение на обложке":"Остановить движение на обложке"
-  state()
- },{signal})
  document.addEventListener("visibilitychange",state,{signal})
  const eye=new IntersectionObserver(events=>{onPage=events[0].isIntersecting;state()})
  eye.observe(support)
@@ -190,7 +182,6 @@ function light(signal:AbortSignal){
   support.classList.remove("running")
   delete support.dataset.cut
   lap.style.removeProperty("background-image")
-  toggle.hidden=true
  },{once:true})
 }
 
