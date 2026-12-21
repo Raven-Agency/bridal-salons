@@ -65,10 +65,15 @@ export function resources(signal:AbortSignal){
    throw err
   })
  }
- function proof(img:HTMLImageElement){
+ // The original proof URL remains registered on every pending layer. Its
+ // decoded bitmap is an initial gate only for a layer in the first viewport.
+ // listen() registers distant plates just before unlock, with the same
+ // CSS fallback and without a foreground decode or duplicate style write.
+ function proof(img:HTMLImageElement,predecode=false){
   const key=art(img),src=proofs[key]
   if(!src)return
   if(!ready(img))img.style.backgroundImage="url("+src+")"
+  if(!predecode)return
   if(!previews.has(key)){
    const picture=new Image();picture.src=src
    previews.set(key,decode(picture))
@@ -170,10 +175,10 @@ export function resources(signal:AbortSignal){
   if(waiting){content.inert=true;content.setAttribute("aria-busy","true")}
   const images=all()
   const initial=images.filter(i=>visible(i)||primary(i))
-  const staged=images.filter(i=>!primary(i))
+  const foreground=initial.filter(i=>!primary(i))
   const readySet=[
    ...initial.map((img,i)=>job("art:"+art(img)+":"+i,()=>image(img))),
-   job("previews",async()=>{await Promise.all(staged.map(proof))}),
+   job("previews",async()=>{await Promise.all(foreground.map(img=>proof(img,true)))}),
    job("type:roman",()=>type("--roman",400)),
    job("type:caption",()=>type("--sans",500)),
    job("hydration",async()=>{while(content.dataset.salon!=="ready")await frame(signal)})

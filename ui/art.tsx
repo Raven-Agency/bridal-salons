@@ -1,17 +1,28 @@
 import Image from "next/image"
 import resolveCover from "./cover-loader"
+import mast from "@/public/art/mast.webp"
+import claim from "@/public/art/claim.webp"
+import side from "@/public/art/side.webp"
+import story from "@/public/art/story.webp"
+import v from "@/public/art/v.webp"
+import u from "@/public/art/u.webp"
+import a from "@/public/art/a.webp"
+import l from "@/public/art/l.webp"
+import soft from "@/public/art/soft.webp"
 import dims from "@/content/dimensions.json"
 import {isExample,type Item,type ImageRole,priceFor} from "@/content/catalog"
 import {brand} from "@/content/catalog"
 export type ArtId=keyof typeof dims
+// Native, unmodified optical assets reuse Next’s content-addressed static cache.
+const original={mast,claim,side,story,v,u,a,l,soft} satisfies Partial<Record<ArtId,unknown>>
 export function Art({art,desc="",style="",sizes="(min-width: 1024px) 32vw, 85vw",priority=false,eager=false,token}:{
  art:ArtId;desc?:string;style?:string;sizes?:string;priority?:boolean;eager?:boolean;token?:string
 }){
  const [width,height]=dims[art]
- const line=["mast","claim","side","story","v","u","a","l","soft"].includes(art)
+ const native=art in original?original[art as keyof typeof original]:undefined
  return <Image data-art={art} data-part={token||art} alt={desc} width={width} height={height} className={"art "+style}
-  src={"/art/"+art+".webp"} unoptimized={line} preload={priority} loader={priority?resolveCover:undefined} fetchPriority={priority?"high":eager?"low":undefined} loading={eager?"eager":undefined}
-  quality={line?undefined:90} sizes={line?undefined:sizes} draggable={false}/>
+  src={native?.src||"/art/"+art+".webp"} unoptimized={Boolean(native)} preload={priority} loader={priority?resolveCover:undefined} fetchPriority={priority?"high":eager?"low":undefined} loading={eager?"eager":undefined}
+  quality={native?undefined:90} sizes={native?undefined:sizes} draggable={false}/>
 }
 export function Brand({subtitle=false}:{subtitle?:boolean}){
  return <a className="brand" href="#cover"><Art art="mast" desc={brand.name} eager={subtitle}/>{subtitle&&<span>{brand.subtitle}</span>}</a>
