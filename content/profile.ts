@@ -1,0 +1,1 @@
+export type Profile={venue?:boolean;variant?:string; publicHours?:string; businessPhone?:string; name:string; kind:string; address:string; map:string; site?:string; logo?:string; directions:string[]; sale:boolean; rental:boolean; noRental:boolean; temporary?:boolean; note:string; ask:string; color?:Record<string,string>; products?:{ name:string;amount?:number;photo?:string}[]}

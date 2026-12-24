@@ -11,3 +11,11 @@ studio/
 qa/
 assets-master/
 *.log
+CLIENT_OUTREACH.html
+CLIENT_REGISTER.csv
+CLIENT_SOURCE_REPORT.md
+VARIANT_PACK_REGISTRY.json
+private/
+operator-private/
+*.csv
+*.zip

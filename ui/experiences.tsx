@@ -1,13 +1,16 @@
 "use client"
+import {useVariant} from "./variant-context"
+import {labels} from "@/content/variants"
 import {useState,useRef} from "react"
 import {useStyling,useLength} from "./fittings"
 import {Art, Example} from "./art"
-import {backs,lengths,looks,fittingGuide} from "@/content/catalog"
+import {lengths} from "@/content/catalog"
 import {scene} from "@/content/edition"
 import {useSalon,type Back,type Length,type Outfit} from "./session"
 import {Icon} from "./icons"
 export function Wardrobe(){
  const {s,set,focusPlan}=useSalon()
+ const {looks}=labels(useVariant());
  const [option,choose]=useState<Outfit>("ceremony")
  const ceremony=option==="ceremony"
  const outfit=useRef<HTMLDivElement>(null)
@@ -45,9 +48,10 @@ export function Wardrobe(){
  </div>
 }
 function BackSketch({back,length}:{back:Back;length:Length}){
+ const {backs,guide:fittingGuide,layer}=labels(useVariant());
  const contour=useRef<SVGPathElement>(null)
  useLength(contour,length)
- return <div className="design-sheet" role="img" aria-label={backs[back]+". Фата "+lengths[length].toLowerCase()+". "+fittingGuide[back][length]}>
+ return <div className="design-sheet" role="img" aria-label={backs[back]+". "+layer+" "+lengths[length].toLowerCase()+". "+fittingGuide[back][length]}>
   <div className="drawing" data-object="veil-study" data-back={back} data-length={length}>
    <Art art="diagram" style="mannequin" sizes="(max-width: 650px) 77vw, 430px"/>
    <svg className="yoke" data-part="back-panel" viewBox="0 0 1024 1536" aria-hidden="true">
@@ -77,16 +81,17 @@ function BackSketch({back,length}:{back:Back;length:Length}){
 }
 export function Edge(){
  const {s,set,focusPlan}=useSalon()
+ const {backs,guide:fittingGuide,edge,layer}=labels(useVariant());
  const [back,pick]=useState<Back>(s.veil?.back??"buttons")
  const [length,measure]=useState<Length>(s.veil?.length??"waist")
  const matches=s.veil?.length===length&&s.veil?.back===back
  return <div className="edge">
   <BackSketch back={back} length={length}/>
   <div className="edge-description">
-   <h2>Край фаты</h2>
-   <p>Посмотрите со спины: где закончится фата и что останется видно?</p>
+   <h2>{edge}</h2>
+   <p>Посмотрите со спины: где закончится {layer.toLowerCase()} и что останется видно?</p>
    <fieldset><legend>Спинка платья</legend><div className="choices">{(Object.keys(backs) as Back[]).map(k=><button type="button" data-choice={k} aria-pressed={k===back} key={k} onClick={()=>pick(k)}>{backs[k]}</button>)}</div></fieldset>
-   <fieldset><legend>Длина фаты</legend><div className="choices">{(Object.keys(lengths) as Length[]).map(k=><button type="button" data-choice={k} aria-pressed={k===length} key={k} onClick={()=>measure(k)}>{lengths[k]}</button>)}</div></fieldset>
+   <fieldset><legend>{edge==="Край фаты"?"Длина фаты":"Длина накидки"}</legend><div className="choices">{(Object.keys(lengths) as Length[]).map(k=><button type="button" data-choice={k} aria-pressed={k===length} key={k} onClick={()=>measure(k)}>{lengths[k]}</button>)}</div></fieldset>
    <p className="edge-answer" aria-live="polite">{fittingGuide[back][length]}</p>
    <div className="control-pair">
     <button type="button" className="btn" onClick={()=>matches?focusPlan():set(p=>({...p,veil:{back,length}}))}>{matches?"К плану примерки":s.veil?"Обновить пожелание":"Добавить пожелание"}</button>

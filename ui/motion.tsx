@@ -6,7 +6,7 @@ function intro(signal:AbortSignal){
  const nav=performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming
  if(location.hash||scrollY>0||nav?.type==="back_forward"||nav?.type==="reload"||document.hidden)return
  const compact=matchMedia("(max-width: 760px), (pointer:coarse)").matches
- const letters=Array.from(document.querySelectorAll<HTMLElement>(".word .letter"))
+ const letters=Array.from(document.querySelectorAll<HTMLElement>(".word .letter,.word .brand-letter"))
  if(!letters.length||!letters[0].animate)return
  const actions=letters.map((node,i)=>node.animate([
   {clipPath:"polygon(-35% 0,-28% 0,-60% 100%,-66% 100%)"},

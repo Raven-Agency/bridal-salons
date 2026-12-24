@@ -1,3 +1,5 @@
+"use client"
+import {useVariant} from "./variant-context"
 import Image from "next/image"
 import resolveCover from "./cover-loader"
 import mast from "@/public/art/mast.webp"
@@ -19,19 +21,22 @@ export function Art({art,desc="",style="",sizes="(min-width: 1024px) 32vw, 85vw"
  art:ArtId;desc?:string;style?:string;sizes?:string;priority?:boolean;eager?:boolean;token?:string
 }){
  const [width,height]=dims[art]
+ const variant=useVariant(); const changed=variant==="nikah-v1"&&["cover","line","wave","diagram","portrait","iris","reverse"].includes(art);
+ if(changed){ const path="/variants/nikah-v1/"+art+".webp";return <Image data-art={art} data-native={path} data-variant="nikah-v1" data-part={token||art} alt={desc} width={width} height={height} className={"art "+style} src={path} preload={priority} loading={eager?"eager":undefined} sizes={sizes} quality={90} draggable={false}/> }
  const native=art in original?original[art as keyof typeof original]:undefined
  return <Image data-art={art} data-part={token||art} alt={desc} width={width} height={height} className={"art "+style}
   src={native?.src||"/art/"+art+".webp"} unoptimized={Boolean(native)} preload={priority} loader={priority?resolveCover:undefined} fetchPriority={priority?"high":eager?"low":undefined} loading={eager?"eager":undefined}
   quality={native?undefined:90} sizes={native?undefined:sizes} draggable={false}/>
 }
-export function Brand({subtitle=false}:{subtitle?:boolean}){
- return <a className="brand" href="#cover"><Art art="mast" desc={brand.name} eager={subtitle}/>{subtitle&&<span>{brand.subtitle}</span>}</a>
+export function Brand({subtitle=false,profile}:{subtitle?:boolean;profile?:import("@/content/profile").Profile}){
+ return <a className="brand" href="#cover">{profile?profile.logo?<Image className="official-mark" data-art="official-mark" data-native={profile.logo} src={profile.logo} width={280} height={72} alt={profile.name} unoptimized/>:<b className="client-mark">{profile.name}</b>:<Art art="mast" desc={brand.name} eager={subtitle}/>}{subtitle&&<span>{profile?"Гид по примерке":brand.subtitle}</span>}</a>
 }
 const photo:Record<ImageRole,ArtId>={line:"line",wave:"wave",iris:"iris",mira:"portrait",veil:"veil",comb:"comb",belt:"belt",neck:"wave",rental:"wave",tape:"tape",waist:"wave",bun:"iris",back:"reverse",detail:"reverse"}
-export function Still({role,size="card",alt=""}:{role:ImageRole;size?:"card"|"directory"|"detail"|"editorial"|"object";alt?:string}){
+export function Still({role,size="card",alt="",verifiedPhoto}:{role:ImageRole;verifiedPhoto?:string;size?:"card"|"directory"|"detail"|"editorial"|"object";alt?:string}){
  const prop=["veil","comb","belt","tape"].includes(role)
  const surface=size==="directory"&&role==="comb"?"silk":"table"
  const basis=size==="detail"?"(min-width: 860px) 560px, 97vw":size==="directory"?"(min-width: 1080px) 21vw, 51vw":size==="object"?"(min-width: 701px) 23vw, 72vw":"(min-width: 1081px) 34vw, (min-width: 701px) 55vw, 83vw"
+ if(verifiedPhoto)return <span className={"still verified-photo use-"+size}><Image src={verifiedPhoto} alt={alt} fill sizes={basis} unoptimized style={{objectFit:"contain"}}/></span>
  return <span className={"still frame-"+role+" use-"+size+(prop?" still-prop":"")} data-object={role}>
    {prop&&size!=="object"&&<Art art={surface} sizes={basis} style="surface"/>}
    <span className="photo-plane">

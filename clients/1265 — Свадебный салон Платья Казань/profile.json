@@ -1,0 +1,18 @@
+{
+  "name": "Black & White",
+  "kind": "Свадебные и вечерние платья",
+  "address": "Казань, Спартаковская, 6",
+  "map": "https://asktel.ru/kazan/platya_svadebnye_salony/black_white/",
+  "directions": [
+    "Свадебные модели",
+    "Вечерние платья",
+    "Силуэты*",
+    "Детали образа*"
+  ],
+  "sale": true,
+  "rental": false,
+  "noRental": false,
+  "temporary": false,
+  "note": "Для церемонии и вечерней части можно выбрать разные акценты.",
+  "ask": "Какие свадебные и вечерние модели можно сравнить на Спартаковской, 6?"
+}

@@ -1,0 +1,31 @@
+{
+  "name": "Kookla",
+  "kind": "Свадебные платья",
+  "address": "Казань, Бурхана Шахиди, 17",
+  "map": "https://yandex.com/maps/org/kookla/139999086407/",
+  "directions": [
+    "Свадебные платья",
+    "Линия плеча*",
+    "Длина фаты*",
+    "Вопросы к примерке*"
+  ],
+  "sale": true,
+  "rental": false,
+  "noRental": false,
+  "temporary": false,
+  "note": "Сравните, как меняется линия плеча с фатой и без неё.",
+  "ask": "Какие свадебные модели можно подготовить к примерке в Kookla в ТЦ «Модная семья»?",
+  "logo": "/edition-art/kookla/official.png",
+  "color": {
+    "--cover": "#f5f2e9",
+    "--pale": "#f3efe3",
+    "--advice": "#f3f0e8",
+    "--band": "#231f18",
+    "--ink": "#27231a",
+    "--title": "#231c12",
+    "--tone": "#625943",
+    "--rule": "#cfc4aa",
+    "--active": "#32281b",
+    "--focus": "#79582b"
+  }
+}

@@ -70,7 +70,7 @@ export function resources(signal:AbortSignal){
  // listen() registers distant plates just before unlock, with the same
  // CSS fallback and without a foreground decode or duplicate style write.
  function proof(img:HTMLImageElement,predecode=false){
-  const key=art(img),src=proofs[key]
+  const key=art(img),src=img.dataset.native?undefined:proofs[key]
   if(!src)return
   if(!ready(img))img.style.backgroundImage="url("+src+")"
   if(!predecode)return
@@ -94,7 +94,7 @@ export function resources(signal:AbortSignal){
     if(imgKey(img)!==url)continue
     // One bounded retry against the canonical local image, bypassing a failed
     // optimizer or a broken responsive variant. Never credit failed bytes.
-    const native="/art/"+art(img)+".webp"
+    const native=img.dataset.native||"/art/"+art(img)+".webp"
     if(n===0){
      img.removeAttribute("srcset")
      img.src=native+(url.endsWith(native)?"?retry=1":"")
@@ -103,7 +103,7 @@ export function resources(signal:AbortSignal){
     break
    }
   }
-  if(proofs[art(img)]&&!primary(img)){
+  if(!img.dataset.native&&proofs[art(img)]&&!primary(img)){
    img.removeAttribute("srcset")
    img.src=proofs[art(img)];await decode(img)
    return fallback

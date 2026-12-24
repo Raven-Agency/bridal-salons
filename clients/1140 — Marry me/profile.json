@@ -1,0 +1,32 @@
+{
+  "name": "Marry me",
+  "kind": "Дизайнерские платья",
+  "address": "Казань, Вишневского, 11а",
+  "map": "https://2gis.ru/kazan/firm/70000001019671345",
+  "directions": [
+    "Свадебные платья",
+    "Подбор силуэта",
+    "Подбор по видеосвязи",
+    "Корректировка платья"
+  ],
+  "sale": true,
+  "rental": false,
+  "noRental": true,
+  "temporary": false,
+  "note": "Сопоставьте силуэты в зеркале или заранее обсудите посадку по видеосвязи.",
+  "ask": "Можно ли сначала обсудить силуэты по видеосвязи, а затем примерить выбранное на Вишневского?",
+  "site": "https://marryme-store.ru/contacts",
+  "logo": "/edition-art/marry-me/official.png",
+  "color": {
+    "--cover": "#f5f2f1",
+    "--pale": "#f3efec",
+    "--advice": "#f4efee",
+    "--band": "#201818",
+    "--ink": "#21191a",
+    "--title": "#171212",
+    "--tone": "#615351",
+    "--rule": "#cdc2bf",
+    "--active": "#3e2221",
+    "--focus": "#9b251e"
+  }
+}

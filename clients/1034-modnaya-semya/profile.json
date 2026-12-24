@@ -1,0 +1,33 @@
+{
+  "venue": true,
+  "name": "Модная Семья",
+  "kind": "Свадебные салоны в ТЦ",
+  "address": "Казань, ул. Бурхана Шахиди, 17",
+  "map": "https://yandex.ru/maps/org/modnaya_semya/1086216961/",
+  "site": "https://modnaja-semja.clients.site/",
+  "businessPhone": "+7 (843) 245-02-45",
+  "logo": "/edition-art/modnaya-semya/official.png",
+  "directions": [
+    "Свадебные платья",
+    "Вечерние платья",
+    "Свадебные аксессуары",
+    "Наряды для никаха"
+  ],
+  "sale": true,
+  "rental": false,
+  "noRental": false,
+  "note": "В «Модной Семье» больше десяти свадебных салонов. Соберите идеи перед поездкой, а наличие нужного размера и условия уточните у конкретного продавца.",
+  "ask": "Бурхана Шахиди, 17: какие салоны посетить и какие детали сравнить?",
+  "color": {
+    "--cover": "#faf2e8",
+    "--pale": "#fcf6ef",
+    "--advice": "#f3e8d9",
+    "--band": "#241d17",
+    "--ink": "#29231e",
+    "--title": "#211a15",
+    "--tone": "#65513f",
+    "--rule": "#cebca7",
+    "--active": "#90440c",
+    "--focus": "#a4490b"
+  }
+}

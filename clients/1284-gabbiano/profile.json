@@ -1,0 +1,143 @@
+{
+  "name": "Gabbiano Самара",
+  "kind": "Платья в Самаре",
+  "address": "Самара, Фрунзе, 89",
+  "map": "https://yandex.ru/maps/org/gabbiano/19114465762/",
+  "directions": [
+    "Свадебные платья",
+    "Консультация стилиста",
+    "Свадебные аксессуары",
+    "Подгонка по фигуре",
+    "Отпаривание",
+    "Хранение до свадьбы",
+    "Заказ по каталогу"
+  ],
+  "sale": true,
+  "rental": false,
+  "noRental": false,
+  "note": "Выберите крой, затем отметьте, что обсудить со стилистом и что стоит проверить при подгонке.",
+  "ask": "Хочу уточнить примерку в самарском салоне на Фрунзе.",
+  "site": "https://gabbiano-smr.ru/",
+  "publicHours": "Ежедневно, 10:00–20:00",
+  "businessPhone": "+7 (917) 890-51-27",
+  "logo": "/edition-art/gabbiano-samara/official.png",
+  "color": {
+    "--cover": "#f0f3f3",
+    "--pale": "#eff2f2",
+    "--advice": "#eef2f1",
+    "--band": "#213039",
+    "--ink": "#213039",
+    "--title": "#1d2b33",
+    "--tone": "#4c6069",
+    "--rule": "#bfc9c9",
+    "--active": "#374d56",
+    "--focus": "#335e6f"
+  },
+  "products": [
+    {
+      "name": "Селена",
+      "amount": 47800,
+      "photo": "/edition-art/gabbiano-samara/dress-2300.webp"
+    },
+    {
+      "name": "Айше",
+      "amount": 57300,
+      "photo": "/edition-art/gabbiano-samara/dress-1870.webp"
+    },
+    {
+      "name": "Элси",
+      "amount": 19100,
+      "photo": "/edition-art/gabbiano-samara/dress-1184.webp"
+    },
+    {
+      "name": "Арома",
+      "amount": 52400,
+      "photo": "/edition-art/gabbiano-samara/dress-1515.webp"
+    },
+    {
+      "name": "Дженкинс",
+      "amount": 39600,
+      "photo": "/edition-art/gabbiano-samara/dress-1974.webp"
+    },
+    {
+      "name": "Муар",
+      "amount": 68800,
+      "photo": "/edition-art/gabbiano-samara/dress-2548.webp"
+    },
+    {
+      "name": "Аллур",
+      "amount": 47600,
+      "photo": "/edition-art/gabbiano-samara/dress-1514.webp"
+    },
+    {
+      "name": "Атола",
+      "amount": 58900,
+      "photo": "/edition-art/gabbiano-samara/dress-2235.webp"
+    },
+    {
+      "name": "Мелек",
+      "amount": 61000,
+      "photo": "/edition-art/gabbiano-samara/dress-2290.webp"
+    },
+    {
+      "name": "Мильяна",
+      "amount": 49200,
+      "photo": "/edition-art/gabbiano-samara/dress-2420.webp"
+    },
+    {
+      "name": "Корсо",
+      "amount": 62400,
+      "photo": "/edition-art/gabbiano-samara/dress-2532.webp"
+    },
+    {
+      "name": "Альвина",
+      "amount": 46700,
+      "photo": "/edition-art/gabbiano-samara/dress-2273.webp"
+    },
+    {
+      "name": "Арэсели",
+      "amount": 61900,
+      "photo": "/edition-art/gabbiano-samara/dress-2232.webp"
+    },
+    {
+      "name": "Бианна",
+      "amount": 100100,
+      "photo": "/edition-art/gabbiano-samara/dress-2236.webp"
+    },
+    {
+      "name": "Алаир",
+      "amount": 47000,
+      "photo": "/edition-art/gabbiano-samara/dress-2629.webp"
+    },
+    {
+      "name": "Несса",
+      "amount": 31700,
+      "photo": "/edition-art/gabbiano-samara/dress-2180.webp"
+    },
+    {
+      "name": "Бейлиш",
+      "amount": 67900,
+      "photo": "/edition-art/gabbiano-samara/dress-2463.webp"
+    },
+    {
+      "name": "Русалина",
+      "amount": 65100,
+      "photo": "/edition-art/gabbiano-samara/dress-2556.webp"
+    },
+    {
+      "name": "Адея",
+      "amount": 33800,
+      "photo": "/edition-art/gabbiano-samara/dress-2396.webp"
+    },
+    {
+      "name": "Ясс",
+      "amount": 52000,
+      "photo": "/edition-art/gabbiano-samara/dress-2267.webp"
+    },
+    {
+      "name": "Матье",
+      "amount": 50200,
+      "photo": "/edition-art/gabbiano-samara/dress-2643.webp"
+    }
+  ]
+}

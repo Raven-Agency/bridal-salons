@@ -1,7 +1,8 @@
 "use client"
 import {useState,useRef,useEffect,useLayoutEffect,type RefObject} from "react"
 import {contact,intent,type Nav} from "@/content/catalog"
-import {getItem,items} from "@/content/edition"
+import {resolveItem,accessibleItems} from "@/content/profile-catalog"
+
 import {useSalon,unique,setIntent,composeMessage,type View} from "./session"
 import {NavBar,Utilities,Product,Add} from "./controls"
 import {Still,Price,Example} from "./art"
@@ -21,6 +22,7 @@ function Collection({view,scroll}:{view:View;scroll:RefObject<HTMLDivElement|nul
    for(const card of additions)card.classList.add("addition")
    additions.at(0)?.querySelector<HTMLElement>(".item-open")?.focus({preventScroll:true})
  },[count])
+ const items=accessibleItems(s.productRows,s.variant);
  const liked=view==="saved"
  const direct=items.filter(v=>match(v.title+" "+v.keys,text))
  const results=liked?items.filter(v=>s.saved.includes(v.id)):direct.length?direct:items.filter(v=>match(v.title+" "+v.fit+" "+v.keys,text))
@@ -44,34 +46,35 @@ function Collection({view,scroll}:{view:View;scroll:RefObject<HTMLDivElement|nul
    {results.length===0&&<button type="button" className="textlink" onClick={()=>toggleView("search")}>{liked?"Смотреть коллекцию":"Сбросить поиск"}</button>}
    <div ref={grid} className="grid gallery">{results.slice(0,count).map(v=><Product key={v.id} item={v} context="results" small/>)}</div>
    {remaining>0&&<button type="button" className="textlink" onClick={()=>{firstNew.current=count;display(n=>n+limit)}}>Показать ещё (осталось {remaining})</button>}
-   <Example>Фотографии и цены служат примером. Наличие и условия нужно уточнить у салона.</Example>
+   <Example>{s.productRows?.length?"Позиции с отметкой «Из каталога салона» названы по каталогу организации. Фотографии реальных моделей отмечены в карточках; остальные изображения и позиции с отметкой «Пример модели» иллюстративные. Наличие уточняйте у салона.":"Фотографии и цены служат примером. Наличие и условия нужно уточнить у салона."}</Example>
  </div>
 }
 function Detail(){
- const {itemId,s,set}=useSalon()
+ const {itemId,s,set,profile}=useSalon()
  const [expanded,all]=useState(false),[seen,visited]=useState(false)
- const item=getItem(itemId)
+ const item=resolveItem(itemId,s.productRows,s.variant)
  return <div className="detail">
   <div className="detail-art">
-   <Still size="detail" role={item.images[0]} alt={item.title+", вид 1"}/>
+   <Still size="detail" verifiedPhoto={item.photo} role={item.images[0]} alt={item.title+", вид 1"}/>
    {item.images.length>1&&<div id="detail-views" className="detail-views" hidden={!expanded} inert={!expanded}>
      {seen&&item.images.slice(1).map((role,i)=><Still key={role+"-"+i} size="detail" role={role} alt={item.title+", вид "+(i+2)}/>)}
    </div>}
    {item.images.length>1&&<button type="button" className="textlink" aria-controls="detail-views" aria-expanded={expanded} onClick={()=>{visited(true);all(!expanded)}}>{expanded?"Одно фото":"Все фото ("+item.images.length+")"}</button>}
   </div>
   <div className="detail-info">
-   {item.kind==="dress"&&<fieldset><legend>Вариант для примерки</legend><div className="choices">{(Object.keys(intent) as Nav[]).map(k=><button type="button" key={k} aria-pressed={s.intent===k} onClick={()=>set(p=>setIntent(p,k))}>{intent[k]}</button>)}</div></fieldset>}
+   {item.kind==="dress"&&<fieldset><legend>Вариант для примерки</legend><div className="choices">{(Object.keys(intent) as Nav[]).filter(k=>!profile||k==="both"&&profile.sale===profile.rental||k==="buy"&&profile.sale||k==="rent"&&profile.rental).map(k=><button type="button" key={k} aria-pressed={s.intent===k} onClick={()=>set(p=>setIntent(p,k))}>{intent[k]}</button>)}</div></fieldset>}
    <Price item={item} rent={s.intent==="rent"}/>
    {item.kind==="dress"&&s.intent==="both"&&<small>Выше цена покупки. Для аренды выберите «Прокат».</small>}
    <p>{item.fit}</p><p>{item.detail}</p>
    <Add item={item}/>
-   <Example>Изображения иллюстративные. Примеры цен не являются предложением. Размеры и наличие уточняйте.</Example>
+   <Example>{item.photo?"Фото модели из каталога салона. Актуальные условия и наличие уточняйте перед визитом.":"Изображения иллюстративные. Примеры цен не являются предложением. Размеры и наличие уточняйте."}</Example>
   </div>
  </div>
 }
 function Message(){
  const {s,set}=useSalon()
- const source=composeMessage(s)
+ const profile=useSalon().profile
+ const source=profile?.venue?["Личный план посещения ТЦ «"+profile.name+"».",profile.address+".","Ориентиры для посещения отдельных салонов, не заказ и не запись.",...(s.day?["День визита: "+s.day+"."]:[]),...composeMessage({...s,day:"",askVisit:false}).split("\n").slice(1,-1),"Наличие, условия и примерку уточню у выбранного продавца."].join("\n"):profile?.temporary?"Личные заметки. «"+profile.name+"» временно не работает.\n"+composeMessage(s).split("\n").slice(1).join("\n"):(profile?"Для «"+profile.name+"». "+profile.ask+"\n":"")+composeMessage(s)
  const prior=!!s.edit&&s.edit.source!==source
  const draft=s.edit&&!prior?s.edit.text:source
  const [status,feedback]=useState("")
@@ -88,17 +91,17 @@ function Message(){
    <textarea ref={ref} id="draft" rows={10} value={draft} onChange={e=>{const text=e.target.value;set(p=>({...p,edit:{source,text}}));feedback("")}}/>
    {prior&&<details><summary>Предыдущая правка до изменения списка</summary><p>{s.edit?.text}</p></details>}
    {draft!==source&&<button type="button" className="add" onClick={()=>{set(p=>({...p,edit:undefined}));feedback("")}}>Восстановить текст из списка</button>}
-   <fieldset><legend>Куда хотите написать?</legend>
+   {!profile?.venue&&<><fieldset><legend>Куда хотите написать?</legend>
     <div className="choices">{contact.channels.map(c=><button key={c.id} type="button" aria-pressed={c.id===s.channel} onClick={()=>{set(p=>({...p,channel:c.id}));feedback("")}}>{c.title} <small>Демо</small></button>)}</div>
    </fieldset>
-   <p>Получатель не подключён. Можно скопировать текст для {contact.channels.find(v=>v.id===s.channel)?.title}. Чат не откроется.</p>
+   <p>Получатель не подключён. Можно скопировать текст для {contact.channels.find(v=>v.id===s.channel)?.title}. Чат не откроется.</p></>}
    <button className="btn" type="button" onClick={copy}>Скопировать</button>
    <p role="status">{status}</p>
    <Example>Пример цен и условий. Сообщение не отправляется, запись не создаётся.</Example>
  </div>
 }
 export function Dialogs(){
- const {panel,back,close,note,itemId,previous,focusPlan}=useSalon()
+ const {panel,back,close,note,itemId,previous,focusPlan,profile}=useSalon()
  const root=useRef<HTMLDialogElement>(null),scroller=useRef<HTMLDivElement>(null),returnTo=useRef<HTMLElement|null>(null),oldScroll=useRef(0)
  const leaving=useRef<Animation|null>(null)
  // Keep native modal focus/scroll lock through a short closing fold. If
@@ -116,7 +119,8 @@ export function Dialogs(){
  useLayoutEffect(()=>()=>{leaving.current?.cancel();leaving.current=null},[panel])
  const open=!!panel
  const kind=panel==="item"?"item":panel==="message"?"message":panel==="menu"?"menu":"collection"
- const title=panel==="item"?getItem(itemId).title:panel==="message"?"Сообщение в салон":panel==="menu"?"Меню":"Коллекция"
+ const {s}=useSalon();
+ const title=panel==="item"?resolveItem(itemId,s.productRows,s.variant).title:panel==="message"?(profile?.venue?"План посещения ТЦ":"Сообщение в салон"):panel==="menu"?"Меню":"Коллекция"
  useEffect(()=>{
   const el=root.current
   if(!el||!open)return

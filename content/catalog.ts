@@ -6,7 +6,7 @@ export type Nav = "buy" | "rent" | "both"
 export type ImageRole = "line" | "wave" | "iris" | "mira" | "veil" | "comb" | "belt" | "neck" | "rental" | "tape" | "waist" | "bun" | "back" | "detail"
 export type Item = Base & {
   title:string; kind:"dress"|"extra"; price?:number; priceStatus?:Status; rental?:number;
-  days?:number; images:ImageRole[]; fit: string; detail: string; keys:string
+  days?:number;photo?:string; images:ImageRole[]; fit: string; detail: string; keys:string
 }
 export type Hint = Base & { title: string; detail: string }
 export type Service = Link & {image:ImageRole; detail:string; label:string}

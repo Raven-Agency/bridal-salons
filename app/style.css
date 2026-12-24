@@ -754,3 +754,26 @@ dialog h2{flex:1;overflow:auto;max-height:23svh}
 @media(min-width:941px) and (max-width:1080px){
  .garment img{max-width:107%;object-fit:contain;object-position:center bottom}
 }
+
+/* Only resolved client editions: original art and globals keep their values. */
+.client-edition .client-mark{font:600 clamp(17px,2.1vw,44px)/1.01 var(--roman),Georgia,serif;text-transform:uppercase;max-width:100%;text-wrap:balance;letter-spacing:-.045em}
+.client-edition .brand img.official-mark{width:100%;height:clamp(28px,3.8vw,72px);object-fit:contain}
+.client-word{width:100%;height:100%;display:block;overflow:visible}
+.client-claim,.client-side{display:block;font:600 clamp(15px,2.23vw,47px)/.99 var(--roman),Georgia,serif;text-transform:uppercase;letter-spacing:-.043em}
+.client-side{font-size:clamp(14px,1.63vw,33px)}
+.branch-question,.source-catalog{margin:1rem 0}.source-catalog li{margin:.4em 0}
+@media(max-width:700px){.client-edition .client-mark{font-size:clamp(16px,5.1vw,29px)}.client-claim{font-size:clamp(17px,5.2vw,29px)}.client-side{font-size:clamp(13px,3.5vw,19px)}}
+
+.client-edition .official-mark[src*="/bride/"]{background:#292323;padding:4px 8px;max-width:100%;border-radius:1px}
+
+.variant-story{display:block;font:600 clamp(2rem,4vw,5.2rem)/.93 var(--roman);text-transform:uppercase;max-width:12ch;letter-spacing:-.05em}
+.client-edition .name small{font:500 .72rem/1.2 var(--sans);display:block;text-transform:none;letter-spacing:normal}
+
+.client-edition .verified-photo{background:var(--pale,#f1ece5)}
+.edition-frame[data-variant="nikah-v1"] .look-stage .arm{visibility:hidden}
+
+/* Only resolved client labels: preserve visible whole words in the art lanes.
+   min-content expands the field only if its longest word cannot otherwise fit. */
+.client-edition #main-title:has(.client-claim),.client-edition .side:has(.client-side){min-width:min-content}
+.client-edition .client-claim,.client-edition .client-side{overflow-wrap:normal;word-break:normal;hyphens:none}
+.client-edition .brand img.official-mark[src="/edition-art/event-look/mark.png"]{background:#282320;padding:2px 3px;width:auto;aspect-ratio:700/455;max-width:100%;align-self:center}

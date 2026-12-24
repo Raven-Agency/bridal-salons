@@ -1,0 +1,20 @@
+{
+  "name": "Мэри Трюфель",
+  "kind": "Платье и посадка",
+  "address": "Казань, Достоевского, 57",
+  "map": "https://yandex.ru/maps/org/meri_tryufel/3715456795/",
+  "directions": [
+    "Свадебные платья",
+    "Вечерние платья",
+    "Ателье",
+    "Подгонка длины"
+  ],
+  "sale": true,
+  "rental": false,
+  "noRental": true,
+  "temporary": false,
+  "note": "Проверьте длину с той обувью, в которой пойдёте на церемонию.",
+  "ask": "Можно ли после примерки платья записаться на подгонку под высоту моих туфель?",
+  "site": "https://kazan.marytrufel.ru",
+  "logo": "/edition-art/mary-trufel/official.png"
+}
