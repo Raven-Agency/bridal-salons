@@ -11,9 +11,9 @@ export function ContactBlock(){
   show("message")
  }
  return <div className="contact-body">
-  <div><h2>Контакты</h2><p>{profile?<>{profile.name} · {profile.address}{profile.publicHours&&<> · {profile.publicHours}</>}{profile.businessPhone&&<> · <a href={"tel:"+profile.businessPhone.replace(/[^+0-9]/g,"")}>{profile.businessPhone}</a></>}{profile.map&&<> · <a className="textlink" href={profile.map} target="_blank" rel="noopener noreferrer">{profile.venue?"Карточка торгового центра":"Карточка салона"}</a></>}{profile.site&&<> · <a className="textlink" href={profile.site} target="_blank" rel="noopener noreferrer">{profile.venue?"Сайт торгового центра":"Сайт салона"}</a></>}</>:"Спросите, где проходит примерка и какое время свободно."}</p></div>
-  <div><p className="kicker">Деморежим</p><p className="people">{contact.channels.map(x=><span key={x.id}>{x.title}</span>)}</p>
-   <button type="button" className="textlink" onClick={ask}>{profile?.venue?"Подготовиться к визиту":"Спросить о визите"} <Icon kind="arrow"/></button></div>
+  <div><h2>{profile?.archive?"Архив салона":"Контакты"}</h2><p>{profile?<>{profile.name} · {profile.address}{profile.publicHours&&<> · {profile.publicHours}</>}{profile.businessPhone&&<> · <a href={"tel:"+profile.businessPhone.replace(/[^+0-9]/g,"")}>{profile.businessPhone}</a></>}{profile.map&&<> · <a className="textlink" href={profile.map} target="_blank" rel="noopener noreferrer">{profile.venue?"Карточка торгового центра":"Карточка салона"}</a></>}{profile.site&&<> · <a className="textlink" href={profile.site} target="_blank" rel="noopener noreferrer">{profile.archive?"Фотоархив салона":profile.venue?"Сайт торгового центра":"Сайт салона"}</a></>}</>:"Спросите, где проходит примерка и какое время свободно."}</p></div>
+  <div><p className="kicker">Деморежим</p><p className="people">{profile?.archive?"Личные заметки":contact.channels.map(x=><span key={x.id}>{x.title}</span>)}</p>
+   <button type="button" className="textlink" onClick={ask}>{profile?.archive?"Открыть личный список":profile?.venue?"Подготовиться к визиту":"Спросить о визите"} <Icon kind="arrow"/></button></div>
  </div>
 }
 function Remove({label,act}:{label:string;act:()=>void}){
@@ -55,7 +55,7 @@ export function Plan(){
     {invalid?<small id="day-error" role="alert">Выберите сегодня или будущий день либо очистите поле.</small>:<small id="day-note">Это пожелание, а не бронь.</small>}
     <label htmlFor="wish">Пожелания <small>необязательно</small></label>
     <textarea id="wish" rows={3} value={s.note} onChange={e=>{const note=e.currentTarget.value;set(p=>({...p,note}))}} placeholder={profile?.variant==="nikah-v1"?"Например, хочу закрытый воротник и свободный рукав":profile?.variant?"Например, ищу платье для торжественного вечера":"Например, хочу платье с открытой спиной"}/>
-    <button type="submit" className="btn">{profile?.venue?"Собрать план визита":"Составить сообщение"} <Icon kind="arrow"/></button>
+    <button type="submit" className="btn">{profile?.archive?"Собрать личный список":profile?.venue?"Собрать план визита":"Составить сообщение"} <Icon kind="arrow"/></button>
   </div>
  </form>
 }

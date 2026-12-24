@@ -38,3 +38,16 @@ test('All declared artwork exists with stable positive dimensions',()=>{
  }
 })
 
+
+test('Legacy URLs map uniquely to safe canonical profile directories', async()=>{
+ const {readFileSync,readdirSync}=await import('node:fs')
+ const aliases=JSON.parse(readFileSync('clients/legacy-routes.json','utf8'))
+ const keys=readdirSync('clients',{withFileTypes:true}).filter(x=>x.isDirectory()).map(x=>x.name)
+ for(const key of keys)assert.match(key,/^\d+-[a-z0-9]+(?:-[a-z0-9]+)*$/)
+ assert.equal(new Set(keys).size,keys.length)
+ assert.equal(new Set(Object.values(aliases)).size,Object.keys(aliases).length)
+ for(const [old,key] of Object.entries(aliases)){
+  assert.equal(old.split(' ')[0],key.split('-')[0])
+  assert.ok(keys.includes(key));assert.ok(!keys.includes(old))
+ }
+})

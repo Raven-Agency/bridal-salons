@@ -31,11 +31,11 @@ function Hero({p}:{p?:Profile}){
      <ContactPlane/>
      <div className="side">{p?<span className="client-side">{p.directions[0]}</span>:<Art art="side" desc={brand.side} eager/>}</div>
      <div className="actions">
-      <Jump id="fitting" label={p?.venue?"План визита":p?.temporary?"Личный список":brand.first}/>
+      <Jump id="fitting" label={p?.venue?"План визита":p?.temporary||p?.archive?"Личный список":brand.first}/>
       <a href="#collection" className="btn reverse">{brand.second}</a>
      </div>
    </div>
-   <Example style="cover-note">{p?.venue?"Гид для посетителей ТЦ. Модели и цены иллюстративные, не ассортимент торгового центра или конкретного салона.":p?.temporary?"Временно не работает. Иллюстративная коллекция, запись не ведётся.":"Демонстрационная коллекция. Изображения созданы для примера."}</Example>
+   <Example style="cover-note">{p?.venue?"Гид для посетителей ТЦ. Модели и цены иллюстративные, не ассортимент торгового центра или конкретного салона.":p?.archive?"Демо по архивному сайту. Работа салона и наличие сейчас не подтверждены; запись не ведётся.":p?.temporary?"Временно не работает. Иллюстративная коллекция, запись не ведётся.":"Демонстрационная коллекция. Изображения созданы для примера."}</Example>
  </section>
 }
 function Directory({p}:{p?:Profile}){
@@ -142,7 +142,7 @@ function Reviews(){
 function FAQ({p}:{p?:Profile}){
  return <section id="questions" className="paper" aria-labelledby="questions-title">
    <h2 id="questions-title">Частые вопросы</h2>
-   {p?.venue&&<details className="branch-question"><summary>Можно ли забронировать платье через ТЦ?</summary><p>Нет, этот гид помогает только собрать идеи для визита. Примерку, стоимость и наличие уточняйте в выбранном салоне.</p></details>}{p&&<details className="branch-question"><summary>Где находится {p.name}?</summary><p>{p.address}.</p></details>}
+   {p?.venue&&<details className="branch-question"><summary>Можно ли забронировать платье через ТЦ?</summary><p>Нет, этот гид помогает только собрать идеи для визита. Примерку, стоимость и наличие уточняйте в выбранном салоне.</p></details>}{p&&<details className="branch-question"><summary>{p.archive?"Какой адрес указывал": "Где находится"} {p.name}?</summary><p>{p.address}.</p></details>}
    <Shelf name="questions" style="questions" render={v=><details key={v.id} data-row={v.id}>
     <summary><span>{v.title}{mixed("questions")&&isExample(v)&&<small className="summary-mark">Пример</small>}</span><Icon kind="arrow"/></summary><p>{v.answer}</p>
     <Jump id={v.link.to} label={v.link.title} style="textlink"/>

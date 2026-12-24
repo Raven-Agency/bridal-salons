@@ -50,7 +50,7 @@ export function Mast(){
    <button className="open-menu" aria-label="Меню" aria-expanded={panel==="menu"} onClick={()=>show("menu")} type="button"><Icon kind="menu"/></button>
    <Brand subtitle profile={profile}/><Utilities/>
    <button className="open-menu" aria-label="Избранное" onClick={()=>show("saved")} type="button"><Icon kind="heart" on={!!s.saved.length}/></button>
-   <p className="mast-note">{profile?.venue?"Гид по торговому центру":"Демонстрация салона"}</p>
+   <p className="mast-note">{profile?.archive?"Архивная демонстрация":profile?.venue?"Гид по торговому центру":"Демонстрация салона"}</p>
   </header>
 }
 export function Product({item:baseItem,context,small=false}:{item:Item;context:string;small?:boolean}){

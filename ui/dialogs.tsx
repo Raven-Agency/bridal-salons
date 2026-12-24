@@ -74,7 +74,7 @@ function Detail(){
 function Message(){
  const {s,set}=useSalon()
  const profile=useSalon().profile
- const source=profile?.venue?["Личный план посещения ТЦ «"+profile.name+"».",profile.address+".","Ориентиры для посещения отдельных салонов, не заказ и не запись.",...(s.day?["День визита: "+s.day+"."]:[]),...composeMessage({...s,day:"",askVisit:false}).split("\n").slice(1,-1),"Наличие, условия и примерку уточню у выбранного продавца."].join("\n"):profile?.temporary?"Личные заметки. «"+profile.name+"» временно не работает.\n"+composeMessage(s).split("\n").slice(1).join("\n"):(profile?"Для «"+profile.name+"». "+profile.ask+"\n":"")+composeMessage(s)
+ const source=profile?.archive?["Мой список образов: «"+profile.name+"».", "Архивная демонстрация. Не заказ и не запись.",...(s.day?["Заметка о дате: "+s.day+"."]:[]),...composeMessage({...s,day:"",askVisit:false}).split("\n").slice(1,-1)].join("\n"):profile?.venue?["Личный план посещения ТЦ «"+profile.name+"».",profile.address+".","Ориентиры для посещения отдельных салонов, не заказ и не запись.",...(s.day?["День визита: "+s.day+"."]:[]),...composeMessage({...s,day:"",askVisit:false}).split("\n").slice(1,-1),"Наличие, условия и примерку уточню у выбранного продавца."].join("\n"):profile?.temporary?"Личные заметки. «"+profile.name+"» временно не работает.\n"+composeMessage(s).split("\n").slice(1).join("\n"):(profile?"Для «"+profile.name+"». "+profile.ask+"\n":"")+composeMessage(s)
  const prior=!!s.edit&&s.edit.source!==source
  const draft=s.edit&&!prior?s.edit.text:source
  const [status,feedback]=useState("")
@@ -91,7 +91,7 @@ function Message(){
    <textarea ref={ref} id="draft" rows={10} value={draft} onChange={e=>{const text=e.target.value;set(p=>({...p,edit:{source,text}}));feedback("")}}/>
    {prior&&<details><summary>Предыдущая правка до изменения списка</summary><p>{s.edit?.text}</p></details>}
    {draft!==source&&<button type="button" className="add" onClick={()=>{set(p=>({...p,edit:undefined}));feedback("")}}>Восстановить текст из списка</button>}
-   {!profile?.venue&&<><fieldset><legend>Куда хотите написать?</legend>
+   {!profile?.archive&&!profile?.venue&&<><fieldset><legend>Куда хотите написать?</legend>
     <div className="choices">{contact.channels.map(c=><button key={c.id} type="button" aria-pressed={c.id===s.channel} onClick={()=>{set(p=>({...p,channel:c.id}));feedback("")}}>{c.title} <small>Демо</small></button>)}</div>
    </fieldset>
    <p>Получатель не подключён. Можно скопировать текст для {contact.channels.find(v=>v.id===s.channel)?.title}. Чат не откроется.</p></>}
@@ -120,7 +120,7 @@ export function Dialogs(){
  const open=!!panel
  const kind=panel==="item"?"item":panel==="message"?"message":panel==="menu"?"menu":"collection"
  const {s}=useSalon();
- const title=panel==="item"?resolveItem(itemId,s.productRows,s.variant).title:panel==="message"?(profile?.venue?"План посещения ТЦ":"Сообщение в салон"):panel==="menu"?"Меню":"Коллекция"
+ const title=panel==="item"?resolveItem(itemId,s.productRows,s.variant).title:panel==="message"?(profile?.archive?"Личный список образов":profile?.venue?"План посещения ТЦ":"Сообщение в салон"):panel==="menu"?"Меню":"Коллекция"
  useEffect(()=>{
   const el=root.current
   if(!el||!open)return
